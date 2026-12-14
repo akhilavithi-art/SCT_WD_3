@@ -1,0 +1,204 @@
+/* =========================================================
+   Tic-Tac-Toe | SkillCraft Technology (Task 03)
+   ========================================================= */
+
+/* ---------- 1. Design tokens ---------- */
+:root {
+  --bg:        #1d1b2b;
+  --surface:   #28263a;
+  --surface-2: #322f48;
+  --line:      #413e5c;
+  --text:      #f2f1f8;
+  --muted:     #9b98b8;
+
+  --x:   #2ec4b6;   /* teal  */
+  --o:   #ff7a7a;   /* coral */
+  --win: #ffd166;   /* gold  */
+
+  --radius: 14px;
+  --font: "Poppins", "Segoe UI", system-ui, Arial, sans-serif;
+}
+
+/* ---------- 2. Base ---------- */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(600px 300px at 90% -10%, rgba(46, 196, 182, .18), transparent 70%),
+    radial-gradient(500px 300px at -10% 110%, rgba(255, 122, 122, .12), transparent 70%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+button { font-family: inherit; }
+[hidden] { display: none !important; }
+
+/* ---------- 3. Layout ---------- */
+.app {
+  width: 100%;
+  max-width: 400px;
+  padding: 28px 24px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+}
+
+/* ---------- 4. Header ---------- */
+.header { text-align: center; margin-bottom: 20px; }
+.brand    { margin: 0; font-size: .8rem; font-weight: 500; color: var(--x); letter-spacing: .04em; }
+.header h1 { margin: 4px 0 2px; font-size: 2rem; font-weight: 700; }
+.subtitle { margin: 0; font-size: .85rem; color: var(--muted); }
+
+/* ---------- 5. Settings (segmented controls) ---------- */
+.settings { display: grid; gap: 10px; margin-bottom: 18px; }
+
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 4px;
+  background: var(--bg);
+  border-radius: 12px;
+}
+
+.seg {
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: .9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.seg:hover  { color: var(--text); }
+.seg.active { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+.segmented.small .seg { padding: 7px 10px; font-size: .82rem; }
+
+/* ---------- 6. Turn indicator ---------- */
+.turn-area { text-align: center; margin-bottom: 14px; }
+.turn { display: flex; justify-content: center; gap: 10px; margin-bottom: 8px; }
+
+.chip {
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  font-weight: 700;
+  color: var(--muted);
+  opacity: .55;
+  transition: all .2s;
+}
+.chip.x.active { color: var(--x); border-color: var(--x); opacity: 1; box-shadow: 0 0 0 4px rgba(46, 196, 182, .15); }
+.chip.o.active { color: var(--o); border-color: var(--o); opacity: 1; box-shadow: 0 0 0 4px rgba(255, 122, 122, .15); }
+
+#status { margin: 0; min-height: 24px; font-size: 1rem; font-weight: 500; }
+
+/* ---------- 7. Board ---------- */
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: background .2s, transform .1s;
+}
+.cell:hover:not(:disabled) { background: #3b3857; }
+.cell:active:not(:disabled) { transform: scale(.97); }
+.cell:disabled { cursor: default; }
+
+/* Marks are drawn with CSS, so no text is needed in the cell */
+.cell.X::before, .cell.X::after,
+.cell.O::before {
+  content: "";
+  position: absolute;
+  top: 50%; left: 50%;
+  animation: pop .22s ease-out forwards;
+}
+
+/* X = two crossing bars */
+.cell.X::before, .cell.X::after {
+  width: 56%; height: 9px;
+  background: var(--x);
+  border-radius: 6px;
+}
+.cell.X::before { --r: 45deg; }
+.cell.X::after  { --r: -45deg; }
+
+/* O = ring */
+.cell.O::before {
+  width: 52%; height: 52%;
+  border: 9px solid var(--o);
+  border-radius: 50%;
+}
+
+/* Winning cells */
+.cell.win { background: rgba(255, 209, 102, .18); border-color: var(--win); }
+
+@keyframes pop {
+  from { transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(.4); opacity: 0; }
+  to   { transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(1);  opacity: 1; }
+}
+
+/* ---------- 8. Scoreboard ---------- */
+.scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+
+.score {
+  padding: 10px 6px;
+  text-align: center;
+  background: var(--bg);
+  border-radius: 12px;
+  border-top: 3px solid var(--line);
+}
+.score.x { border-top-color: var(--x); }
+.score.o { border-top-color: var(--o); }
+.score span   { display: block; font-size: .75rem; color: var(--muted); }
+.score strong { font-size: 1.4rem; }
+
+/* ---------- 9. Buttons ---------- */
+.actions { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+
+.btn {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font-size: .9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter .2s, background .2s;
+}
+.btn.primary { background: var(--x); color: #10242a; }
+.btn.primary:hover { filter: brightness(1.1); }
+.btn.ghost { background: transparent; border-color: var(--line); color: var(--text); }
+.btn.ghost:hover { background: var(--surface-2); }
+
+.footer { margin-top: 16px; text-align: center; font-size: .75rem; color: var(--muted); }
+
+/* ---------- 10. Accessibility ---------- */
+:focus-visible { outline: 3px solid var(--win); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* ---------- 11. Small screens ---------- */
+@media (max-width: 380px) {
+  .app { padding: 22px 16px 16px; }
+  .header h1 { font-size: 1.7rem; }
+}
